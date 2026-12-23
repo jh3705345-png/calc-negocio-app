@@ -1,0 +1,31 @@
+name: Compilar App Android
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Instalar y crear proyecto Android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+      - name: Compilar APK de prueba y AAB para Play Store
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleRelease
+      - name: Subir instaladores listos
+        uses: actions/upload-artifact@v4
+        with:
+          name: CalcNegocio-Instaladores
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
