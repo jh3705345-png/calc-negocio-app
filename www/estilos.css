@@ -4,12 +4,12 @@
   --pro: #f59e0b; --danger: #ef4444;
 }
 * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; }
-header { background: var(--card); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 10; }
+body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 95px; }
+header { background: var(--card); padding: calc(14px + env(safe-area-inset-top)) 16px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 10; }
 header h1 { margin: 0; font-size: 1.15rem; color: var(--accent); }
 .pro-badge { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; border: none; padding: 6px 12px; border-radius: 20px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
 .pro-active { background: rgba(16, 185, 129, 0.2); color: var(--accent); border: 1px solid var(--accent); }
-.tabs { display: flex; background: var(--card); position: fixed; bottom: 0; width: 100%; border-top: 1px solid #334155; z-index: 20; }
+.tabs { display: flex; background: var(--card); position: fixed; bottom: 0; width: 100%; border-top: 1px solid #334155; z-index: 20; padding-bottom: env(safe-area-inset-bottom); }
 .tab { flex: 1; padding: 12px 4px; text-align: center; font-size: 0.78rem; color: var(--muted); border: none; background: none; cursor: pointer; font-weight: 600; }
 .tab.active { color: var(--accent); border-top: 2px solid var(--accent); background: rgba(16, 185, 129, 0.08); }
 .container { padding: 16px; max-width: 500px; margin: auto; }
