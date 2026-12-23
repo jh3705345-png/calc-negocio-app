@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CalcNegocio Pro</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<header>
+  <h1>CalcNegocio</h1>
+  <button id="btn-header-pro" class="pro-badge" onclick="abrirModalPro()">★ Hazte PRO ($39)</button>
+</header>
+
+<div class="container">
+  <div id="sec-precio" class="section active">
+    <div class="card">
+      <label>Costo del producto ($ MXN)</label>
+      <input type="number" id="costo" placeholder="Ej. 150" oninput="calcPrecio()">
+
+      <label>Ganancia deseada (%)</label>
+      <input type="number" id="margen" value="30" oninput="calcPrecio()">
+
+      <label>Comisión de venta / plataforma (%)</label>
+      <input type="number" id="comision" value="4.06" step="0.01" oninput="calcPrecio()">
+      <div class="chips">
+        <button class="chip" onclick="setCom(0)">Efectivo (0%)</button>
+        <button class="chip" onclick="setCom(4.06)">Clip / MP (4.06%)</button>
+        <button class="chip" onclick="setCom(15)">Mercado Libre (~15%)</button>
+        <button class="chip" onclick="setCom(30)">Apps Comida (~30%)</button>
+      </div>
+
+      <label>Descuento promocional (%)</label>
+      <input type="number" id="descuento" value="0" oninput="calcPrecio()">
+
+      <label>Gastos fijos del mes (Opcional)</label>
+      <input type="number" id="gastosFijos" placeholder="Ej. 8000" oninput="calcPrecio()">
+
+      <div class="result-box">
+        <div class="result-row"><span>Comisión plataforma:</span><span id="res-com">$0.00</span></div>
+        <div class="result-row"><span>Ganancia neta por pieza:</span><span id="res-gan">$0.00</span></div>
+        <div class="result-row" id="row-equilibrio" style="display:none;"><span>Punto de equilibrio:</span><span id="res-eq">0 pzas/mes</span></div>
+        <div class="result-row"><span>PRECIO SUGERIDO:</span><span id="res-final">$0.00</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sec-msi" class="section">
+    <div class="card">
+      <label>Monto que deseas recibir libre ($ MXN)</label>
+      <input type="number" id="msi-monto" placeholder="Ej. 2500" oninput="calcMSI()">
+
+      <label>Plazo a ofrecer</label>
+      <div class="chips">
+        <button class="chip" onclick="setMSI(8.5)">3 MSI (~8.5%)</button>
+        <button class="chip" onclick="setMSI(11.5)">6 MSI (~11.5%)</button>
+        <button class="chip" onclick="setMSI(14.5)">9 MSI (~14.5%)</button>
+        <button class="chip" onclick="setMSI(17.5)">12 MSI (~17.5%)</button>
+      </div>
+
+      <label>Sobretasa total con IVA (%)</label>
+      <input type="number" id="msi-tasa" value="11.5" step="0.1" oninput="calcMSI()">
+
+      <div class="result-box">
+        <div class="result-row"><span>Costo de comisión MSI:</span><span id="msi-costo">$0.00</span></div>
+        <div class="result-row"><span>Mensualidad del cliente:</span><span id="msi-mensual">$0.00</span></div>
+        <div class="result-row"><span>COBRAR EN TERMINAL:</span><span id="msi-cobrar">$0.00</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sec-caja" class="section">
+    <div class="card">
+      <div id="pro-nombre-box" style="display:none; margin-bottom:12px;">
+        <label>Nombre de tu negocio (Función PRO)</label>
+        <input type="text" id="nombre-negocio" placeholder="Ej. Abarrotes Lupita" onchange="guardarNombreNegocio()">
+      </div>
+
+      <div class="result-box" style="margin-top:0; margin-bottom:14px;">
+        <div class="result-row"><span>Ventas / Entradas:</span><span id="caja-in" class="mov-in">$0.00</span></div>
+        <div class="result-row"><span>Gastos / Salidas:</span><span id="caja-out" class="mov-out">$0.00</span></div>
+        <div class="result-row"><span>SALDO EN CAJA:</span><span id="caja-total">$0.00</span></div>
+      </div>
+
+      <label>Concepto</label>
+      <input type="text" id="mov-desc" placeholder="Ej. Venta mostrador / Proveedor">
+      <label>Monto ($ MXN)</label>
+      <input type="number" id="mov-monto" placeholder="0.00">
+      <label>Tipo</label>
+      <select id="mov-tipo">
+        <option value="in">Entrada (+)</option>
+        <option value="out">Salida (-)</option>
+      </select>
+
+      <button class="btn" onclick="addMov()">Registrar movimiento</button>
+      <button class="btn btn-secondary" onclick="copiarCorte()">Copiar corte para WhatsApp</button>
+      <button class="btn btn-pro" onclick="guardarHistorialPro()">Guardar cierre en historial (PRO ★)</button>
+    </div>
+
+    <div class="card">
+      <label>Movimientos de hoy</label>
+      <div id="lista-movs"></div>
+      <button class="btn btn-danger" onclick="limpiarCaja()">Cerrar y limpiar día</button>
+    </div>
+
+    <div class="card" id="card-historial" style="display:none;">
+      <label>Historial de cierres guardados (PRO)</label>
+      <div id="lista-historial"></div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-pro" class="modal">
+  <div class="modal-box">
+    <h2>★ CalcNegocio PRO</h2>
+    <p style="font-size:0.9rem; color:#cbd5e1;">Pago único de <strong>$39 MXN de por vida</strong>. Sin mensualidades.</p>
+    <ul>
+      <li><strong>Sin anuncios</strong> en toda la aplicación.</li>
+      <li><strong>Historial de cierres</strong> de los últimos 30 días.</li>
+      <li><strong>Nombre de tu negocio</strong> en los cortes de WhatsApp.</li>
+    </ul>
+    <button class="btn btn-pro" onclick="comprarPro()">Desbloquear por $39 MXN</button>
+    <button class="btn btn-secondary" onclick="restaurarPro()" style="font-size:0.8rem;">Ya lo compré (Restaurar)</button>
+    <button class="btn btn-secondary" onclick="cerrarModalPro()">Cerrar</button>
+  </div>
+</div>
+
+<nav class="tabs">
+  <button class="tab active" onclick="showTab('precio', this)">Precio Venta</button>
+  <button class="tab" onclick="showTab('msi', this)">Meses S/I</button>
+  <button class="tab" onclick="showTab('caja', this)">Caja Diaria</button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
