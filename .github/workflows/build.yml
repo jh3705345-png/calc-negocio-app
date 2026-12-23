@@ -15,7 +15,7 @@ jobs:
       - name: Preparar icono y generar proyecto Android
         run: |
           mkdir -p assets
-          cp image_a16efabb.jpg assets/icon.png
+          convert image_a16efabb.jpg -resize 1024x1024 assets/icon.png
           npm install
           npm install @capacitor/assets --save-dev
           npx cap add android
