@@ -14,6 +14,7 @@ jobs:
           java-version: '17'
       - name: Preparar icono y generar proyecto Android
         run: |
+          sudo apt-get update && sudo apt-get install -y imagemagick
           mkdir -p assets
           convert image_a16efabb.jpg -resize 1024x1024 assets/icon.png
           npm install
