@@ -1,4 +1,4 @@
-name: Compilar App Android
+name: Compilar App Oficial Play Store
 on: [workflow_dispatch, push]
 jobs:
   build:
@@ -12,20 +12,26 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Instalar y crear proyecto Android
+      - name: Preparar icono y generar proyecto Android
         run: |
+          mkdir -p assets
+          cp image_a16efabb.jpg assets/icon.png
           npm install
+          npm install @capacitor/assets --save-dev
           npx cap add android
+          npx capacitor-assets generate --android
           npx cap sync android
-      - name: Compilar APK de prueba y AAB para Play Store
+      - name: Generar llave de firma y compilar AAB firmado
         run: |
+          keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias calcnegocio -storepass CalcNegocio2026 -keypass CalcNegocio2026 -dname "CN=CalcNegocio, O=Dev, C=MX"
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug bundleRelease
-      - name: Subir instaladores listos
+          ./gradlew assembleDebug bundleRelease -Pandroid.injected.signing.store.file=../release-key.jks -Pandroid.injected.signing.store.password=CalcNegocio2026 -Pandroid.injected.signing.key.alias=calcnegocio -Pandroid.injected.signing.key.password=CalcNegocio2026
+      - name: Subir instaladores y llave de respaldo
         uses: actions/upload-artifact@v4
         with:
-          name: CalcNegocio-Instaladores
+          name: CalcNegocio-PlayStore-Oficial
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/bundle/release/app-release.aab
+            release-key.jks
